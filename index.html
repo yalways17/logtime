@@ -2039,6 +2039,262 @@
             }
         }
 
+    
+        /* ===== UI 视觉优化（无额外文字与冗余功能） ===== */
+        /* 添加任务面板打开时在视口内光学居中 */
+        #app:has(#addPanel.open) .main-visual {
+            display: none;
+        }
+        #app:has(#addPanel.open) {
+            justify-content: flex-start;
+        }
+        .add-panel.open {
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        /* 模式选择卡片化 + SVG 曲线预览（仅保留模式名与曲线，无多余文字） */
+        .mode-selection {
+            background: transparent;
+            padding: 0;
+            margin-top: 14px;
+            margin-bottom: 16px;
+        }
+        .mode-options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .mode-option {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 12px;
+            border-radius: 14px;
+            background: var(--bg-solid);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            transition: border-color var(--dur-pop) var(--ease), background var(--dur-pop) var(--ease),
+                box-shadow var(--dur-pop) var(--ease), transform var(--dur-press) var(--ease-out);
+        }
+        .mode-option:hover {
+            border-color: var(--border-strong);
+        }
+        .mode-option:active {
+            transform: scale(0.97);
+        }
+        .mode-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+        }
+        .mode-option:has(input[type="radio"]:checked) {
+            border-color: var(--blue);
+            background: var(--blue-pale);
+            box-shadow: 0 4px 14px rgba(0, 122, 255, 0.12);
+        }
+        .mode-option .mode-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .mode-option:has(input[type="radio"]:checked) .mode-name {
+            color: var(--blue);
+        }
+        .mode-opt-curve {
+            width: 30px;
+            height: 18px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            transition: color var(--dur-pop) var(--ease);
+        }
+        .mode-option:has(input[type="radio"]:checked) .mode-opt-curve {
+            color: var(--blue);
+        }
+
+        /* 圆环尺寸适度调优，视觉比例协调 */
+        :root {
+            --ring-size: 268px;
+        }
+        .ring-container {
+            width: min(var(--ring-size), var(--visual-h, 66vh));
+        }
+        @media (max-width: 480px) {
+            :root {
+                --ring-size: 220px;
+            }
+        }
+        @media (max-width: 380px) {
+            :root {
+                --ring-size: 186px;
+            }
+        }
+        @media (min-width: 600px) {
+            :root {
+                --ring-size: 304px;
+            }
+        }
+        @media (min-width: 900px) {
+            :root {
+                --ring-size: 340px;
+            }
+        }
+        @media (max-height: 560px) {
+            :root {
+                --ring-size: 236px;
+            }
+        }
+
+        /* 方格模式：前沿呼吸格 + 统一毛玻璃暂停徽标 */
+        .grid-cell.frontier {
+            background: var(--blue);
+            opacity: var(--frontier-alpha, 0.45);
+            box-shadow: 0 0 8px rgba(0, 122, 255, 0.45);
+            animation: frontierBreath 1.8s infinite ease-in-out;
+        }
+        @keyframes frontierBreath {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.25); }
+        }
+        .main-visual.paused-state .grid-container::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 76px;
+            height: 76px;
+            transform: translate(-50%, -50%);
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238e8e93'%3E%3Crect x='6.5' y='5' width='4' height='14' rx='1.6'/%3E%3Crect x='13.5' y='5' width='4' height='14' rx='1.6'/%3E%3C/svg%3E") center/32% no-repeat,
+                var(--bg-frost);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            box-shadow: var(--shadow-sm);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* 底栏右侧：真实 xx% 胶囊与中英数字字号对齐修复 */
+        .real-time-wrap {
+            background: var(--bg-frost);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 3px 5px;
+            backdrop-filter: var(--material-regular);
+            -webkit-backdrop-filter: var(--material-regular);
+            box-shadow: var(--shadow-sm);
+        }
+        .real-time-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            line-height: 1;
+        }
+        .real-time-display.visible {
+            padding: 0 8px 0 4px;
+        }
+        .real-time-label {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-light);
+            letter-spacing: 0.01em;
+            line-height: 1;
+        }
+        .real-time-display .value {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
+            line-height: 1;
+        }
+
+        /* 关于弹窗：保留公式与右侧 SVG 曲线预览（不加多余文字） */
+        .mode-card.active {
+            border-color: var(--blue);
+            box-shadow: 0 4px 18px rgba(0, 122, 255, 0.12);
+        }
+        .mode-card-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .mode-card-body .mode-card-formula {
+            flex: 1;
+            text-align: center;
+        }
+        .mode-card-svg {
+            width: 54px;
+            height: 42px;
+            flex-shrink: 0;
+            color: var(--text-muted);
+        }
+        .mode-card.active .mode-card-svg {
+            color: var(--blue);
+        }
+
+        /* 页内确认弹窗（替代浏览器原生 confirm） */
+        .confirm-modal .modal-content {
+            max-width: 340px;
+            text-align: center;
+            padding: 24px 22px 20px;
+        }
+        .confirm-modal .modal-sub {
+            font-size: 0.88rem;
+            color: var(--text);
+            margin-bottom: 20px;
+            line-height: 1.45;
+        }
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .confirm-actions .btn {
+            flex: 1;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-solid);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 550;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: transform var(--dur-press) var(--ease-out), background var(--dur-pop) var(--ease);
+        }
+        .confirm-actions .btn:active {
+            transform: scale(0.96);
+        }
+        .confirm-actions .btn-danger {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: #fff;
+        }
+
+        @media (max-width: 480px) {
+            .real-time-label {
+                font-size: 0.7rem;
+            }
+            .real-time-display .value {
+                font-size: 0.82rem;
+            }
+            .mode-options-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            .mode-option {
+                padding: 9px 12px;
+            }
+        }
+
     </style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 </head>
@@ -2088,18 +2344,23 @@
             <!-- ===== 模式选择：启程 / 抵达 / Linear ===== -->
             <div class="mode-selection" id="modeSelection">
                 <div class="mode-label">时间反馈模式</div>
-                <label class="mode-option">
-                    <input type="radio" name="mode" value="A" checked />
-                    <span class="mode-name">启程</span>
-                </label>
-                <label class="mode-option">
-                    <input type="radio" name="mode" value="B" />
-                    <span class="mode-name">抵达</span>
-                </label>
-                <label class="mode-option">
-                    <input type="radio" name="mode" value="C" />
-                    <span class="mode-name">恒行</span>
-                </label>
+                <div class="mode-options-grid">
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="A" checked />
+                        <span class="mode-name">启程</span>
+                        <svg class="mode-opt-curve" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 18 C 8 5, 18 3, 30 2"/></svg>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="B" />
+                        <span class="mode-name">抵达</span>
+                        <svg class="mode-opt-curve" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 18 C 16 18, 24 12, 30 2"/></svg>
+                    </label>
+                    <label class="mode-option">
+                        <input type="radio" name="mode" value="C" />
+                        <span class="mode-name">恒行</span>
+                        <svg class="mode-opt-curve" viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="18" x2="30" y2="2"/></svg>
+                    </label>
+                </div>
             </div>
 
             <div class="add-actions">
@@ -2151,6 +2412,7 @@
                     <svg class="toggle-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 9 9h-9z"></path></svg>
                 </button>
                 <div id="realTimeDisplay" class="real-time-display">
+                    <span class="real-time-label">真实</span>
                     <span class="value" id="realTimeValue"></span>
                 </div>
             </div>
@@ -2196,7 +2458,13 @@
                         <span class="mode-name">启程</span>
                         <span class="mode-badge">A</span>
                     </div>
-                    <div class="mode-card-formula">$$P(x)=\dfrac{\ln(1+2x)}{\ln 3}$$</div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-formula">$$P(x)=\dfrac{\ln(1+2x)}{\ln 3}$$</div>
+                        <svg class="mode-card-svg" viewBox="0 0 56 44" fill="none">
+                            <line x1="6" y1="38" x2="50" y2="6" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="2 2"/>
+                            <path d="M6 38 C 16 14, 30 9, 50 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="mode-card" data-feedback-mode="B">
@@ -2204,7 +2472,13 @@
                         <span class="mode-name">抵达</span>
                         <span class="mode-badge">B</span>
                     </div>
-                    <div class="mode-card-formula">$$P(x)=x^2$$</div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-formula">$$P(x)=x^2$$</div>
+                        <svg class="mode-card-svg" viewBox="0 0 56 44" fill="none">
+                            <line x1="6" y1="38" x2="50" y2="6" stroke="currentColor" stroke-opacity="0.2" stroke-width="1.2" stroke-dasharray="2 2"/>
+                            <path d="M6 38 C 28 38, 40 24, 50 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="mode-card" data-feedback-mode="C">
@@ -2212,7 +2486,12 @@
                         <span class="mode-name">恒行</span>
                         <span class="mode-badge">C</span>
                     </div>
-                    <div class="mode-card-formula">$$P(x)=x$$</div>
+                    <div class="mode-card-body">
+                        <div class="mode-card-formula">$$P(x)=x$$</div>
+                        <svg class="mode-card-svg" viewBox="0 0 56 44" fill="none">
+                            <line x1="6" y1="38" x2="50" y2="6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                 </div>
             </div>
 
@@ -2234,6 +2513,16 @@
             </div>
             <div class="modal-close">
                 <button id="historyCloseBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay confirm-modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-sub" id="confirmModalSub"></div>
+            <div class="confirm-actions">
+                <button type="button" class="btn" id="confirmCancelBtn">取消</button>
+                <button type="button" class="btn btn-danger" id="confirmOkBtn">确定</button>
             </div>
         </div>
     </div>
@@ -2379,8 +2668,11 @@
                 if (!ringThemeCache) {
                     ringThemeCache = {
                         track: cssVar('--gray-light'),
+                        border: cssVar('--border'),
+                        deep: cssVar('--blue-deep') || cssVar('--blue'),
                         from: cssVar('--blue'),
                         to: cssVar('--blue-light'),
+                        textMuted: cssVar('--text-muted'),
                     };
                 }
                 return ringThemeCache;
@@ -2453,7 +2745,26 @@
                 authCloseBtn: $('authCloseBtn'),
                 authGuestCloseWrap: $('authGuestCloseWrap'),
                 authGuestCloseBtn: $('authGuestCloseBtn'),
+                confirmModal: $('confirmModal'),
+                confirmModalSub: $('confirmModalSub'),
+                confirmCancelBtn: $('confirmCancelBtn'),
+                confirmOkBtn: $('confirmOkBtn'),
             };
+
+            let pendingConfirmAction = null;
+            function openConfirmModal(message, onConfirm) {
+                if (!dom.confirmModal) {
+                    if (typeof onConfirm === 'function') onConfirm();
+                    return;
+                }
+                dom.confirmModalSub.textContent = message || '';
+                pendingConfirmAction = onConfirm;
+                dom.confirmModal.classList.add('open');
+            }
+            function closeConfirmModal() {
+                if (dom.confirmModal) dom.confirmModal.classList.remove('open');
+                pendingConfirmAction = null;
+            }
 
             // ===== 外观（浅色 / 深色，默认跟随系统） =====
             const appearanceOptions = document.querySelectorAll('.appearance-option');
@@ -2628,7 +2939,7 @@
                     btn.addEventListener('click', function(e) {
                         e.stopPropagation();
                         const id = this.dataset.id;
-                        if (confirm('确定要删除这条记录吗？')) deleteHistoryItem(id);
+                        openConfirmModal('确定要删除这条记录吗？', function() { deleteHistoryItem(id); });
                     });
                 });
             }
@@ -2675,11 +2986,11 @@
             function syncRingMetrics() {
                 const canvas = dom.ringCanvas;
                 const rect = canvas.parentElement.getBoundingClientRect();
-                const size = Math.min(rect.width || 400, rect.height || 400);
+                const size = Math.min(rect.width || 300, rect.height || 300);
                 const dpr = window.devicePixelRatio || 1;
-                const logicalSize = Math.min(size, 400);
+                const logicalSize = Math.max(160, Math.min(size, 440));
                 const theme = ringTheme();
-                const key = logicalSize + 'x' + dpr + '|' + theme.from + theme.to;
+                const key = Math.round(logicalSize) + 'x' + dpr + '|' + theme.deep + theme.from + theme.to;
 
                 if (key === ringMetrics.key && ringMetrics.grad) return ringMetrics;
 
@@ -2688,8 +2999,6 @@
                 if (canvas.width !== bw || canvas.height !== bw) {
                     canvas.width = bw;
                     canvas.height = bw;
-                    canvas.style.width = logicalSize + 'px';
-                    canvas.style.height = logicalSize + 'px';
                 }
 
                 ringMetrics.key = key;
@@ -2697,11 +3006,11 @@
                 ringMetrics.h = bw;
                 ringMetrics.cx = bw / 2;
                 ringMetrics.cy = bw / 2;
-                ringMetrics.radius = Math.min(bw, bw) * 0.5 * 0.82;
-                ringMetrics.lineWidth = Math.max(12, ringMetrics.radius * 0.18);
-                // 渐变与画布位图绑定，尺寸变化时必须重建
+                ringMetrics.radius = bw * 0.5 * 0.80;
+                ringMetrics.lineWidth = Math.max(14, ringMetrics.radius * 0.16);
                 ringMetrics.grad = ctx.createLinearGradient(0, 0, bw, bw);
-                ringMetrics.grad.addColorStop(0, theme.from);
+                ringMetrics.grad.addColorStop(0, theme.deep);
+                ringMetrics.grad.addColorStop(0.5, theme.from);
                 ringMetrics.grad.addColorStop(1, theme.to);
                 return ringMetrics;
             }
@@ -2710,9 +3019,13 @@
                 const m = syncRingMetrics();
                 const ctx = dom.ringCanvas.getContext('2d');
                 const theme = ringTheme();
+                const clamped = Math.min(Math.max(progress, 0), 1);
+                const startAngle = -Math.PI / 2;
+                const endAngle = startAngle + Math.PI * 2 * clamped;
 
                 ctx.clearRect(0, 0, m.w, m.h);
 
+                // 1. 底环轨道
                 ctx.beginPath();
                 ctx.arc(m.cx, m.cy, m.radius, 0, Math.PI * 2);
                 ctx.strokeStyle = theme.track;
@@ -2720,37 +3033,76 @@
                 ctx.lineCap = 'round';
                 ctx.stroke();
 
-                const clamped = Math.min(Math.max(progress, 0), 1);
+                // 轨道外缘轻柔高光边（无内侧多余圈线）
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(m.cx, m.cy, m.radius + m.lineWidth * 0.5, 0, Math.PI * 2);
+                ctx.strokeStyle = theme.border;
+                ctx.lineWidth = Math.max(1, m.w * 0.0025);
+                ctx.globalAlpha = 0.35;
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. 内圈 12 刻度微标（四正方向主刻度 + 次刻度，随进度点亮）
+                ctx.save();
+                ctx.lineCap = 'round';
+                const tickCount = 12;
+                for (let i = 0; i < tickCount; i++) {
+                    const ang = (i * Math.PI * 2) / tickCount - Math.PI / 2;
+                    const isCardinal = (i % 3 === 0);
+                    const passed = clamped > 0 && ang <= endAngle + 0.005;
+                    const rInner = m.radius - m.lineWidth * (isCardinal ? 0.75 : 0.70);
+                    const rOuter = m.radius - m.lineWidth * 0.57;
+                    ctx.beginPath();
+                    ctx.moveTo(m.cx + Math.cos(ang) * rInner, m.cy + Math.sin(ang) * rInner);
+                    ctx.lineTo(m.cx + Math.cos(ang) * rOuter, m.cy + Math.sin(ang) * rOuter);
+                    ctx.strokeStyle = passed ? theme.from : theme.textMuted;
+                    ctx.lineWidth = Math.max(1.2, m.w * (isCardinal ? 0.0045 : 0.0032));
+                    ctx.globalAlpha = passed ? (isCardinal ? 0.65 : 0.42) : (isCardinal ? 0.28 : 0.15);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
                 if (clamped <= 0) return;
 
-                const startAngle = -Math.PI / 2;
-                const endAngle = startAngle + Math.PI * 2 * clamped;
-
+                // 3. 渐变主进度弧（去掉弧内冗余白线）
+                ctx.save();
                 ctx.beginPath();
                 ctx.arc(m.cx, m.cy, m.radius, startAngle, endAngle);
                 ctx.strokeStyle = m.grad;
                 ctx.lineWidth = m.lineWidth;
                 ctx.lineCap = 'round';
-                ctx.shadowColor = 'rgba(10, 132, 255, 0.35)';
-                ctx.shadowBlur = m.lineWidth * 0.5;
+                ctx.shadowColor = 'rgba(10, 132, 255, 0.32)';
+                ctx.shadowBlur = m.lineWidth * (clamped >= 1 ? 0.65 : 0.5);
                 ctx.stroke();
-                ctx.shadowBlur = 0;
+                ctx.restore();
 
-                if (clamped >= 1) {
+                // 4. 进度前端发光锚点
+                if (clamped > 0.003 && clamped < 0.998) {
+                    const ex = m.cx + Math.cos(endAngle) * m.radius;
+                    const ey = m.cy + Math.sin(endAngle) * m.radius;
+                    ctx.save();
+                    const glowR = m.lineWidth * 0.85;
+                    const tipGrad = ctx.createRadialGradient(ex, ey, 0, ex, ey, glowR);
+                    tipGrad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+                    tipGrad.addColorStop(0.28, theme.to);
+                    tipGrad.addColorStop(1, 'rgba(10, 132, 255, 0)');
+                    ctx.fillStyle = tipGrad;
                     ctx.beginPath();
-                    ctx.arc(m.cx, m.cy, m.radius, 0, Math.PI * 2);
-                    ctx.strokeStyle = theme.from;
-                    ctx.lineWidth = m.lineWidth * 0.3;
-                    ctx.globalAlpha = 0.25;
-                    ctx.stroke();
-                    ctx.globalAlpha = 1;
+                    ctx.arc(ex, ey, glowR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, Math.max(2.2, m.lineWidth * 0.20), 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.restore();
                 }
             }
 
-            // 网格：缓存格子列表与当前填充数，只改动真正变化的格子
-            // （原来是每帧遍历 200 个格子做 classList 读写 + querySelectorAll）
             let gridCells = null;
             let gridFilled = -1;
+            let gridFrontier = -1;
 
             function buildGrid() {
                 dom.gridInner.innerHTML = '';
@@ -2764,19 +3116,47 @@
                 dom.gridInner.appendChild(frag);
                 gridCells = dom.gridInner.querySelectorAll('.grid-cell');
                 gridFilled = -1;
+                gridFrontier = -1;
             }
 
             function updateGrid(progress) {
                 if (!gridCells || !gridCells.length) return;
                 const total = gridCells.length;
-                const clamped = Math.min(Math.max(Math.round(progress * total), 0), total);
-                if (clamped === gridFilled) return;
-                if (clamped > gridFilled) {
-                    for (let i = Math.max(gridFilled, 0); i < clamped; i++) gridCells[i].classList.add('filled');
-                } else {
-                    for (let i = clamped; i < gridFilled; i++) gridCells[i].classList.remove('filled');
+                const exact = Math.min(Math.max(progress, 0), 1) * total;
+                const clamped = Math.min(Math.floor(exact), total);
+                const frac = exact - clamped;
+
+                if (clamped !== gridFilled) {
+                    if (clamped > gridFilled) {
+                        for (let i = Math.max(gridFilled, 0); i < clamped; i++) {
+                            gridCells[i].classList.remove('frontier');
+                            gridCells[i].style.removeProperty('--frontier-alpha');
+                            gridCells[i].classList.add('filled');
+                        }
+                    } else {
+                        for (let i = clamped; i < gridFilled; i++) {
+                            gridCells[i].classList.remove('filled', 'frontier');
+                            gridCells[i].style.removeProperty('--frontier-alpha');
+                        }
+                    }
+                    gridFilled = clamped;
                 }
-                gridFilled = clamped;
+
+                const nextFrontier = (clamped < total && progress > 0) ? clamped : -1;
+                if (gridFrontier !== nextFrontier) {
+                    if (gridFrontier >= 0 && gridFrontier < total) {
+                        gridCells[gridFrontier].classList.remove('frontier');
+                        gridCells[gridFrontier].style.removeProperty('--frontier-alpha');
+                    }
+                    if (nextFrontier >= 0) {
+                        gridCells[nextFrontier].classList.add('frontier');
+                    }
+                    gridFrontier = nextFrontier;
+                }
+                if (gridFrontier >= 0) {
+                    const alpha = (0.28 + frac * 0.62).toFixed(2);
+                    gridCells[gridFrontier].style.setProperty('--frontier-alpha', alpha);
+                }
             }
 
             // ===== 核心更新 =====
@@ -2828,6 +3208,9 @@
                 if (dom.percentTag.classList.contains('completed-centered')) dom.percentTag.classList.remove('completed-centered');
                 if (dom.percentTag.style.display !== 'none') dom.percentTag.style.display = 'none';
 
+                if (dom.ringContainer.classList.contains('is-completed') !== !!state.isCompleted) {
+                    dom.ringContainer.classList.toggle('is-completed', !!state.isCompleted);
+                }
                 const percent = state.totalDuration > 0 ?
                     Math.round(Math.min(state.elapsed / state.totalDuration, 1) * 100) + '%' : '';
                 if (dom.realTimeValue.textContent !== percent) dom.realTimeValue.textContent = percent;
@@ -3186,7 +3569,7 @@
                 const p = calculatePerceivedProgress(1);
                 renderAll(x, p);
 
-                dom.percentWrap.classList.add('fade-out');
+                dom.percentWrap.classList.remove('fade-out');
                 updatePauseButton();
                 updatePauseVisual();
                 saveState();
@@ -3236,6 +3619,7 @@
             function closeAddPanel() {
                 dom.addPanel.classList.remove('open');
                 if (state.totalDuration <= 0) dom.emptyState.classList.remove('hidden');
+                syncVisualHeight();
             }
 
             function startNewTask() {
@@ -3341,7 +3725,7 @@
 
             // ===== 图片生成 =====
             async function generateCapture() {
-                if (typeof html2canvas === 'undefined') { alert('图片库未加载'); return; }
+                if (typeof html2canvas === 'undefined') { showSaveToast(); return; }
                 const btn = dom.captureMenuBtn;
                 const orig = btn.innerHTML;
                 btn.innerHTML = '生成中…';
@@ -3452,7 +3836,7 @@
                     }
                 } catch (err) {
                     console.error(err);
-                    alert('生成图片失败，请重试');
+                    showSaveToast();
                 } finally {
                     btn.innerHTML = orig;
                     btn.style.pointerEvents = '';
@@ -4055,10 +4439,27 @@
 
                 // ---- 重置任务 ----
                 dom.resetTaskBtn.addEventListener('click', function() {
-                    if (confirm('确定要重置当前任务吗？所有进度将丢失。')) {
+                    dom.menuOverlay.classList.remove('open');
+                    openConfirmModal('确定要重置当前任务吗？所有进度将丢失。', function() {
                         resetTask();
-                    }
+                    });
                 });
+
+                if (dom.confirmCancelBtn) {
+                    dom.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+                }
+                if (dom.confirmOkBtn) {
+                    dom.confirmOkBtn.addEventListener('click', function() {
+                        const fn = pendingConfirmAction;
+                        closeConfirmModal();
+                        if (typeof fn === 'function') fn();
+                    });
+                }
+                if (dom.confirmModal) {
+                    dom.confirmModal.addEventListener('click', function(e) {
+                        if (e.target === this) closeConfirmModal();
+                    });
+                }
 
                 // ---- 屏幕常亮：回到前台且仍在计时就重新申请 ----
                 document.addEventListener('visibilitychange', function() {
